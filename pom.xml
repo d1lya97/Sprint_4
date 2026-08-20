@@ -15,7 +15,7 @@
     </properties>
 
     <dependencies>
-        <!-- JUnit 4 -->
+
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
@@ -23,11 +23,12 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Selenium Java -->
+
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>3.141.59</version>
         </dependency>
     </dependencies>
+
 </project>
