@@ -1,6 +1,7 @@
 package pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -39,8 +40,15 @@ public class OrderPage {
         driver.findElement(phoneField).sendKeys(phone);
     }
 
-    public WebElement getMetroField() {
-        return driver.findElement(metroField);
+    public void selectMetro(String metro) {
+        WebElement metroInput = driver.findElement(metroField);
+        metroInput.sendKeys(metro);
+        // Заменяем Thread.sleep() на явное ожидание
+        new WebDriverWait(driver, 5)
+                .until(ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath(".//*[contains(text(), '" + metro + "')]")));
+        metroInput.sendKeys(Keys.ARROW_DOWN);
+        metroInput.sendKeys(Keys.ENTER);
     }
 
     public void clickNextButton() {
@@ -78,14 +86,10 @@ public class OrderPage {
 
     public void confirmOrder() {
         try {
-            // Ждём появления модального окна
             new WebDriverWait(driver, 3)
                     .until(ExpectedConditions.visibilityOfElementLocated(By.className("Order_Modal__1kY_x")));
-
-            // Нажимаем "Да"
             driver.findElement(By.xpath(".//button[text()='Да']")).click();
         } catch (Exception e) {
-            // Если окно не появилось — пропускаем (возможно баг Chrome)
             System.out.println("Модальное окно не появилось, пропускаем подтверждение");
         }
     }
@@ -96,10 +100,10 @@ public class OrderPage {
                     .until(ExpectedConditions.visibilityOfElementLocated(orderSuccessMessage));
             return true;
         } catch (Exception e) {
-            // Проверяем альтернативный вариант сообщения об успехе
             try {
                 new WebDriverWait(driver, 3)
-                        .until(ExpectedConditions.visibilityOfElementLocated(By.xpath(".//div[contains(text(), 'Заказ оформлен')]")));
+                        .until(ExpectedConditions.visibilityOfElementLocated(
+                                By.xpath(".//div[contains(text(), 'Заказ оформлен')]")));
                 return true;
             } catch (Exception ex) {
                 return false;
@@ -111,10 +115,7 @@ public class OrderPage {
                             String metro, String phone, String date,
                             String color, String comment) {
         fillFirstFormWithoutMetro(firstName, lastName, address, phone);
-        getMetroField().sendKeys(metro);
-        try { Thread.sleep(1000); } catch (InterruptedException e) { e.printStackTrace(); }
-        getMetroField().sendKeys(org.openqa.selenium.Keys.ARROW_DOWN);
-        getMetroField().sendKeys(org.openqa.selenium.Keys.ENTER);
+        selectMetro(metro);
         clickNextButton();
         fillSecondForm(comment, color);
         clickOrderButton();

@@ -1,26 +1,14 @@
 package tests;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.MainPage;
 
 import static org.junit.Assert.assertEquals;
 
 @RunWith(Parameterized.class)
-public class FAQTests {
-    private WebDriver driver;
-    private MainPage mainPage;
-
+public class FAQTests extends BaseTest {
     private final int questionIndex;
     private final String expectedAnswer;
 
@@ -43,47 +31,15 @@ public class FAQTests {
         };
     }
 
-    @Before
-    public void setUp() {
-        System.setProperty("webdriver.chrome.driver", "chromedriver");
-
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
-        driver = new ChromeDriver(options);
-        driver.get("https://qa-scooter.praktikum-services.ru/");
-
-        mainPage = new MainPage(driver);
-        mainPage.acceptCookies();
-    }
-
     @Test
     public void testFAQAnswers() {
-        // Скролл до раздела FAQ
-        WebElement faqSection = driver.findElement(By.className("Home_FAQ__3uVm4"));
-        ((org.openqa.selenium.JavascriptExecutor) driver)
-                .executeScript("arguments[0].scrollIntoView(true);", faqSection);
+        MainPage mainPage = new MainPage(driver);
+        mainPage.acceptCookies();
 
-        // Локаторы для вопроса и ответа
-        String questionXPath = String.format("//div[@id='accordion__heading-%d']", questionIndex);
-        String answerXPath = String.format("//div[@id='accordion__panel-%d']", questionIndex);
+        mainPage.clickFAQQuestion(questionIndex);
+        String actualAnswer = mainPage.getFAQAnswer(questionIndex);
 
-        // Клик по вопросу
-        WebElement question = driver.findElement(By.xpath(questionXPath));
-        question.click();
-
-        // Ожидание появления ответа
-        WebElement answer = new WebDriverWait(driver, 3)
-                .until(ExpectedConditions.visibilityOfElementLocated(By.xpath(answerXPath)));
-
-        // Проверка ответа
         assertEquals("Ответ на вопрос " + (questionIndex + 1) + " не совпадает",
-                expectedAnswer, answer.getText());
-    }
-
-    @After
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
+                expectedAnswer, actualAnswer);
     }
 }

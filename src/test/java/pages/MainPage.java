@@ -8,9 +8,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 public class MainPage {
     private WebDriver driver;
 
-    private By topOrderButton = By.xpath("//div[@class='Header_Nav__AGCXC']//button[text()='Заказать']");
-    private By bottomOrderButton = By.xpath("//div[@class='Home_FinishButton__1_cWm']/button");
-    private By acceptCookiesButton = By.id("rcc-confirm-button");
+    private final By topOrderButton = By.xpath("//div[@class='Header_Nav__AGCXC']//button[text()='Заказать']");
+    private final By bottomOrderButton = By.xpath("//div[@class='Home_FinishButton__1_cWm']/button");
+    private final By acceptCookiesButton = By.id("rcc-confirm-button");
 
     public MainPage(WebDriver driver) {
         this.driver = driver;
@@ -36,5 +36,23 @@ public class MainPage {
                         driver.findElement(bottomOrderButton));
         new WebDriverWait(driver, 5)
                 .until(ExpectedConditions.elementToBeClickable(bottomOrderButton)).click();
+    }
+
+    // === МЕТОДЫ ДЛЯ FAQ (исправление замечания ревьюера) ===
+    public void clickFAQQuestion(int index) {
+        String xpath = String.format("//div[@id='accordion__heading-%d']", index);
+        // Скроллим до вопроса
+        ((org.openqa.selenium.JavascriptExecutor) driver)
+                .executeScript("arguments[0].scrollIntoView(true);",
+                        driver.findElement(By.xpath(xpath)));
+        new WebDriverWait(driver, 3)
+                .until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
+    }
+
+    public String getFAQAnswer(int index) {
+        String xpath = String.format("//div[@id='accordion__panel-%d']", index);
+        return new WebDriverWait(driver, 3)
+                .until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xpath)))
+                .getText();
     }
 }

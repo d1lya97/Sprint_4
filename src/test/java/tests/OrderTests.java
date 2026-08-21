@@ -1,24 +1,13 @@
 package tests;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import pages.MainPage;
 import pages.OrderPage;
 
 @RunWith(Parameterized.class)
-public class OrderTests {
-    private WebDriver driver;
-    private MainPage mainPage;
-    private OrderPage orderPage;
-
+public class OrderTests extends BaseTest {
     private final String firstName;
     private final String lastName;
     private final String address;
@@ -51,58 +40,25 @@ public class OrderTests {
         };
     }
 
-    @Before
-    public void setUp() {
-        System.setProperty("webdriver.chrome.driver", "chromedriver");
-
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
-        driver = new ChromeDriver(options);
-        driver.get("https://qa-scooter.praktikum-services.ru/");
-
-        mainPage = new MainPage(driver);
-        orderPage = new OrderPage(driver);
-        mainPage.acceptCookies();
-    }
-
     @Test
     public void testCreateOrder() {
-        // Нажимаем кнопку "Заказать"
+        MainPage mainPage = new MainPage(driver);
+        mainPage.acceptCookies();
+
         if (orderButtonLocation.equals("top")) {
             mainPage.clickTopOrderButton();
         } else {
             mainPage.clickBottomOrderButton();
         }
 
-        // Заполняем первую страницу (без метро)
+        OrderPage orderPage = new OrderPage(driver);
         orderPage.fillFirstFormWithoutMetro(firstName, lastName, address, phone);
-
-        WebElement metroInput = orderPage.getMetroField();
-        metroInput.sendKeys(metro);
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-        metroInput.sendKeys(Keys.ARROW_DOWN);
-        metroInput.sendKeys(Keys.ENTER);
-
-        // Нажимаем "Далее"
+        orderPage.selectMetro(metro);
         orderPage.clickNextButton();
-
-        // Заполняем вторую страницу
         orderPage.fillSecondForm(comment, color);
         orderPage.clickOrderButton();
         orderPage.confirmOrder();
 
-        // Проверяем, что заказ оформлен
         org.junit.Assert.assertTrue("Заказ не был оформлен", orderPage.isOrderSuccess());
-    }
-
-    @After
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
     }
 }
